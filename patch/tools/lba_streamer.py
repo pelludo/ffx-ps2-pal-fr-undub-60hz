@@ -26,6 +26,7 @@ from .mips_patcher import (
     compute_pcsx2_elf_crc,
 )
 from .table17_patcher import patch_table17, EXPECTED_PATCHED_T17_SHA256
+from .ev01_retiming_patcher import build_ev01_patched_payloads
 
 SECTOR_SIZE = 2048
 LBA_TABLE_START_SECTOR = 280
@@ -148,7 +149,7 @@ def detect_voice_tables(f_iso, by_table: Dict[int, Dict[str, Any]]) -> List[int]
     return vs_indices
 
 
-def build_rebuild_plan(f_fr, f_jp) -> Dict[str, Any]:
+def build_rebuild_plan(f_fr, f_jp, enable_ev01_retiming: bool = True) -> Dict[str, Any]:
     """Construit et valide le plan complet d'assemblage LBA sans écrire sur le disque."""
     valid_fr, fr_by_table, _ = decode_lba_table(f_fr)
     valid_jp, jp_by_table, _ = decode_lba_table(f_jp)
@@ -179,6 +180,12 @@ def build_rebuild_plan(f_fr, f_jp) -> Dict[str, Any]:
     f_jp.seek(t17_entry_jp["start_sector"] * SECTOR_SIZE)
     raw_t17_jp = f_jp.read(t17_entry_jp["size"])
     patched_t17 = patch_table17(raw_t17_fr, raw_t17_jp)
+
+    # 2b. Préparation des salles EV01 retimées (ATEL WAIT + lip-sync JP, v1.1)
+    if enable_ev01_retiming:
+        ev01_payloads, ev01_stats = build_ev01_patched_payloads(f_fr, f_jp, fr_by_table, jp_by_table)
+    else:
+        ev01_payloads, ev01_stats = {}, {"rooms_scanned": 0, "rooms_patched": 0, "total_patches": 0, "patch_counts": {}}
 
     # 3. Dictionnaire de substitution : fr_table_index -> jp_entry
     swap_map: Dict[int, Dict[str, Any]] = {}
@@ -226,6 +233,11 @@ def build_rebuild_plan(f_fr, f_jp) -> Dict[str, Any]:
             file_size = len(patched_t17)
             flag = t17_entry_jp["flag"]
             src_type = "mem_t17"
+            src_entry = None
+        elif tbl_idx in ev01_payloads:
+            file_size = len(ev01_payloads[tbl_idx])
+            flag = fr_by_table[tbl_idx]["flag"]
+            src_type = "mem_ev01"
             src_entry = None
         elif tbl_idx in swap_map:
             swap_info = swap_map[tbl_idx]
@@ -301,6 +313,8 @@ def build_rebuild_plan(f_fr, f_jp) -> Dict[str, Any]:
         "final_total_sectors": final_total_sectors,
         "patched_elf": patched_elf,
         "patched_t17": patched_t17,
+        "ev01_payloads": ev01_payloads,
+        "ev01_stats": ev01_stats,
         "swapped_count": len(swap_map) + 1,  # 106 FMV + 41 voix + Table 17 = 148
     }
 
@@ -310,20 +324,23 @@ def stream_rebuild_iso(
     iso_jp_path: str,
     output_iso_path: str,
     progress_callback: Optional[Callable[[int, int, str], None]] = None,
+    enable_ev01_retiming: bool = True,
 ) -> Dict[str, Any]:
     """Exécute la reconstruction complète en streaming direct ISO-à-ISO."""
     start_time = time.time()
 
     with open(iso_fr_path, "rb") as f_fr, open(iso_jp_path, "rb") as f_jp:
         if progress_callback:
-            progress_callback(5, 100, "Calcul du plan d'adressage LBA...")
+            progress_callback(5, 100, "Calcul du plan LBA et retiming EV01...")
 
-        plan = build_rebuild_plan(f_fr, f_jp)
+        plan = build_rebuild_plan(f_fr, f_jp, enable_ev01_retiming=enable_ev01_retiming)
         files_plan = plan["new_files_plan"]
         final_sectors = plan["final_total_sectors"]
         lba_table_bytes = plan["lba_table_bytes"]
         patched_elf = plan["patched_elf"]
         patched_t17 = plan["patched_t17"]
+        ev01_payloads = plan["ev01_payloads"]
+        ev01_stats = plan["ev01_stats"]
 
         os.makedirs(os.path.dirname(os.path.abspath(output_iso_path)), exist_ok=True)
 
@@ -358,6 +375,8 @@ def stream_rebuild_iso(
                     f_out.write(patched_elf)
                 elif src_type == "mem_t17":
                     f_out.write(patched_t17)
+                elif src_type == "mem_ev01":
+                    f_out.write(ev01_payloads[item["table_index"]])
                 elif src_type in ("jp_iso", "fr_iso"):
                     src_f = f_jp if src_type == "jp_iso" else f_fr
                     entry = item["src_entry"]
@@ -395,6 +414,7 @@ def stream_rebuild_iso(
         "duration_seconds": round(time.time() - start_time, 2),
         "total_files": len(files_plan),
         "final_sectors_match": (total_bytes // SECTOR_SIZE == final_sectors),
+        "ev01_stats": ev01_stats,
     }
 
 

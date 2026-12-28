@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 patch/builder/ffx_undub_builder.py
-Outil autonome de construction communautaire (v1.0) : Final Fantasy X PAL FR Undub 60 Hz.
+Outil autonome de construction communautaire (v1.1) : Final Fantasy X PAL FR Undub 60 Hz.
 
 Ce programme ne contient AUCUN fichier ni actif protégé par le droit d'auteur.
 Il reconstruit l'image disque à partir des jeux originaux fournis par l'utilisateur.
 
 Usages :
-    # Version 1.0 (objectif principal : PAL FR + voix JP + 60 Hz)
+    # Version 1.1 (objectif principal : PAL FR + voix JP + 60 Hz + retiming EV01 / lip-sync JP)
     python3 ffx_undub_builder.py --fr chemin/ffx_pal_fr.iso --jp chemin/ffx_ntsc_jp.iso --verify
 
     # Bonus : PAL FR 60 Hz avec voix anglaises d'origine (1 seule ISO requise)
@@ -44,11 +44,12 @@ from tools.mips_patcher import (
 
 BANNER = r"""
 ========================================================================
-   FINAL FANTASY X (PS2) - BUILDER PAL FR UNDUB 60 HZ (v1.0)
+   FINAL FANTASY X (PS2) - BUILDER PAL FR UNDUB 60 HZ (v1.1)
 ========================================================================
    - Voix japonaises intégrales (in-game + 53 cinématiques FMV)
    - Sous-titres, menus et polices françaises 100% préservés
    - Affichage plein écran 60 Hz NTSC natif sans artefact audio
+   - Retiming ATEL EV01 & synchronisation labiale JP intégrés
    - Bonus inclus : mode FR 60Hz (voix EN) & générateur .pnach PCSX2
 ========================================================================
 """
@@ -87,13 +88,13 @@ def main():
     print(BANNER)
 
     parser = argparse.ArgumentParser(
-        description="Reconstructeur autonome de Final Fantasy X PAL FR Undub 60 Hz (v1.0) pour PS2."
+        description="Reconstructeur autonome de Final Fantasy X PAL FR Undub 60 Hz (v1.1) pour PS2."
     )
     parser.add_argument(
         "--mode",
         choices=["undub", "fr60hz"],
         default=None,
-        help="Mode de build : 'undub' (v1.0 voix JP, défaut) ou 'fr60hz' (bonus voix anglaises d'origine)"
+        help="Mode de build : 'undub' (v1.1 voix JP + retiming EV01, défaut) ou 'fr60hz' (bonus voix anglaises d'origine)"
     )
     parser.add_argument(
         "--fr",
@@ -201,6 +202,12 @@ def main():
     print(f"    - Taille totale  : {report['total_bytes']:,} octets ({size_gib:.3f} Go)")
     print(f"    - Secteurs LBA   : {report['total_sectors']:,} secteurs de 2 048 octets")
     print(f"    - Fichiers LBA   : {report['total_files']:,} entrées")
+    if mode == "undub" and "ev01_stats" in report:
+        ev = report["ev01_stats"]
+        print(
+            f"    - Retiming EV01  : {ev['rooms_patched']} salles patchées "
+            f"({ev['total_patches']:,} patchs ATEL / lip-sync JP)"
+        )
 
     if args.verify:
         print("\n[*] Audit post-génération en cours...")

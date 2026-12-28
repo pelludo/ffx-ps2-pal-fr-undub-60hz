@@ -1,4 +1,4 @@
-# Final Fantasy X (PS2) — Patch PAL FR Undub 60 Hz (v1.0)
+# Final Fantasy X (PS2) — Patch PAL FR Undub 60 Hz (v1.1)
 
 Outil communautaire légal permettant de générer une image disque PS2 hybride à partir de vos propres jeux originaux : **textes complets en français**, **voix japonaises intégrales** et **jeu en 60 Hz fluide**.
 
@@ -18,6 +18,7 @@ L'ISO générée intègre automatiquement les améliorations suivantes :
 * **100 % Textes en français** : menus, objets, compétences, dialogues et sous-titres officiels intégralement conservés.
 * **100 % Voix japonaises** : doublage japonais original pour les dialogues en jeu, les combats et les 53 cinématiques précalculées.
 * **Passage complet en 60 Hz** : vitesse normale d'origine (au lieu du 50 Hz ralenti), affichage plein écran sans bandes noires, horloge de sauvegarde exacte et sous-titres synchronisés avec les voix japonaises.
+* **Synchronisation labiale & timing des scènes (v1.1)** : restauration des cadences d'animation et des pauses de dialogue japonaises d'origine sur l'ensemble des scènes en temps réel (suppression des accélérations PAL/anglaises), sans toucher aux textes français ni au contenu additionnel.
 * **Image disque autonome** : aucun fichier `.pnach` ou code externe requis. L'ISO fonctionne directement sur console réelle (OPL via HDD/MX4SIO/SMB) ainsi que sur émulateur (PCSX2, NetherSX2).
 
 ---
@@ -50,9 +51,9 @@ La génération dure moins de 10 secondes et s'effectue directement sans créer 
 
 ---
 
-## 4. Bonus v1.0 : Version FR 60 Hz (voix anglaises d'origine)
+## 4. Bonus : Version FR 60 Hz (voix anglaises d'origine)
 
-Si vous souhaitez profiter de la version française en **60 Hz fluide et plein écran** tout en conservant les **voix anglaises d'origine** (sans avoir besoin de l'ISO japonaise), deux options bonus sont incluses dans la v1.0 :
+Si vous souhaitez profiter de la version française en **60 Hz fluide et plein écran** tout en conservant les **voix anglaises d'origine** (sans avoir besoin de l'ISO japonaise), deux options bonus sont incluses :
 
 ### Option A — Générer une ISO autonome (PS2 réelle & émulateurs)
 Une seule ISO source (`fx_pal_fr.iso`) suffit :
@@ -71,7 +72,7 @@ Copiez ensuite le fichier généré `build/pnach/A39517AE.pnach` dans le dossier
 > **Note sur les cinématiques précalculées (CGI) en mode FR 60 Hz (ISO ou `.pnach`) :**
 > Les 53 cinématiques précalculées restent celles de la version européenne PAL d'origine (voix anglaises, encodées à 25 images/seconde).
 > * **Audio & sous-titres** : aucun parasite sonore ni décalage, les voix anglaises et les sous-titres français restent correctement synchronisés.
-> * **Fluidité vidéo** : comme une vidéo 25 images/seconde est affichée sur un signal 60 Hz, de très légères micro-saccades (*pulldown*) peuvent être perceptibles sur certains mouvements de caméra lents, contrairement à la version principale **Undub v1.0** qui utilise les cinématiques japonaises natives à 30 images/seconde.
+> * **Fluidité vidéo** : comme une vidéo 25 images/seconde est affichée sur un signal 60 Hz, de très légères micro-saccades (*pulldown*) peuvent être perceptibles sur certains mouvements de caméra lents, contrairement à la version principale **Undub** qui utilise les cinématiques japonaises natives à 30 images/seconde.
 
 ---
 

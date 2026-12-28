@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 patch/test_builder.py
-Suite de tests de validation complète pour le moteur streaming patch/ (v1.0 + bonus).
+Suite de tests de validation complète pour le moteur streaming patch/ (v1.1 + bonus).
 
 Tests exécutés :
 1. Test Unitaire MIPS Patcher (v1.0) : validation des 18 patchs (PT_LOAD + SHA-256).
@@ -108,7 +108,7 @@ def test_lba_decoding():
 
 
 def test_rebuild_plan():
-    print("[4/8] Test d'Intégrité (v1.0) : Plan d'Assemblage, ISO9660 & borne 22 bits...")
+    print("[4/8] Test d'Intégrité (v1.1) : Plan d'Assemblage, EV01, ISO9660 & borne 22 bits...")
     with open(PATH_ISO_FR, "rb") as f_fr, open(PATH_ISO_JP, "rb") as f_jp:
         plan = build_rebuild_plan(f_fr, f_jp)
 
@@ -117,11 +117,17 @@ def test_rebuild_plan():
         raise AssertionError(f"Total secteurs hors limites 22 bits: {final_sectors}")
     if plan["swapped_count"] != 148:
         raise AssertionError(f"Attendu 148 assets échangés, obtenu {plan['swapped_count']}")
-    print(f"      -> Plan LBA validé ({final_sectors:,} secteurs, {plan['swapped_count']} assets).")
+    ev = plan["ev01_stats"]
+    if ev["rooms_patched"] <= 0 or ev["total_patches"] <= 0:
+        raise AssertionError(f"Retiming EV01 non appliqué : {ev}")
+    print(
+        f"      -> Plan LBA validé ({final_sectors:,} secteurs, {plan['swapped_count']} assets, "
+        f"{ev['rooms_patched']} salles EV01 / {ev['total_patches']:,} patchs)."
+    )
 
 
 def test_end_to_end_rebuild():
-    print("[5/8] Test End-to-End (v1.0) : Reconstruction ISO Undub et Audit Strict...")
+    print("[5/8] Test End-to-End (v1.1) : Reconstruction ISO Undub et Audit Strict...")
     temp_dir = tempfile.mkdtemp(prefix="ffx_undub_test_")
     test_iso_path = os.path.join(temp_dir, "test_output.iso")
 
@@ -129,12 +135,17 @@ def test_end_to_end_rebuild():
         report = stream_rebuild_iso(PATH_ISO_FR, PATH_ISO_JP, test_iso_path)
         if not report["final_sectors_match"]:
             raise AssertionError("Incohérence sur le nombre final de secteurs")
+        if report["ev01_stats"]["rooms_patched"] <= 0:
+            raise AssertionError("Aucune salle EV01 patchée dans l'ISO finale")
 
         verif = verify_built_iso(test_iso_path)
         if verif["verdict"] != "PASSED":
             raise AssertionError(f"Échec de vérification post-build : {verif}")
 
-        print(f"      -> ISO test générée et auditée ({verif['total_files']} fichiers, bourrage 100 % nul, {len(MIPS_PATCHES)} patchs MIPS).")
+        print(
+            f"      -> ISO test générée et auditée ({verif['total_files']} fichiers, bourrage 100 % nul, "
+            f"{len(MIPS_PATCHES)} patchs MIPS, {report['ev01_stats']['rooms_patched']} salles EV01)."
+        )
     finally:
         if os.path.exists(test_iso_path):
             os.remove(test_iso_path)
@@ -208,7 +219,7 @@ def test_end_to_end_fr60hz():
 
 def main():
     print("=" * 70)
-    print("   LANCEMENT DE LA SUITE DE TESTS DU BUILDER FFX (v1.0 + BONUS)")
+    print("   LANCEMENT DE LA SUITE DE TESTS DU BUILDER FFX (v1.1 + BONUS)")
     print("=" * 70)
 
     start_time = time.time()

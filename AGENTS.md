@@ -1,6 +1,6 @@
 # AGENTS.md — Instructions pour les Agents IA
 
-Ce dépôt contient le constructeur Python **FFX PAL FR Undub 60 Hz (v1.0)**, qui génère une image ISO PS2 autonome en fusionnant localement *Final Fantasy X* PAL FR (`SCES-50491` / `SCES_504.91`) et NTSC-J (`SLPS-25050` / `SLPS_250.50`), ainsi que les bonus **FR 60 Hz (voix anglaises)** (`--mode fr60hz` et `build/pnach/A39517AE.pnach`).
+Ce dépôt contient le constructeur Python **FFX PAL FR Undub 60 Hz (v1.1)**, qui génère une image ISO PS2 autonome en fusionnant localement *Final Fantasy X* PAL FR (`SCES-50491` / `SCES_504.91`) et NTSC-J (`SLPS-25050` / `SLPS_250.50`), ainsi que les bonus **FR 60 Hz (voix anglaises)** (`--mode fr60hz` et `build/pnach/A39517AE.pnach`).
 
 ---
 
@@ -10,9 +10,9 @@ Ce dépôt contient le constructeur Python **FFX PAL FR Undub 60 Hz (v1.0)**, qu
 * `patch/tools/` : modules cœur du constructeur (Python standard uniquement, aucune dépendance tierce) :
   * `mips_patcher.py` : application et validation `PT_LOAD` / SHA-256 des 18 patchs MIPS sur `SCES_504.91`.
   * `table17_patcher.py` : reconstruction complète de la Table 17 (42 banques vocales `0..41`).
+  * `ev01_retiming_patcher.py` & `ffx_lzss1.py` : retiming ATEL `EV01` (restauration des `WAIT` et vitesses motion/lip-sync JP sur 81 salles / 2 233 patchs) et compression/décompression LZSS.
   * `lba_streamer.py` : recalcul séquentiel LBA, alignement sectoriel `2 048` octets et mise à jour PVD ISO9660.
 * `patch/test_builder.py` : suite de tests automatisés du builder.
-* `patch/experimental/` : scripts expérimentaux (retiming ATEL `EV01` / lip-sync JP). **Strictement isolé** du pipeline principal.
 * `tools/` : scripts historiques d'inspection, d'extraction et d'audit.
 * `docs/` : documentation technique (`TECHNICAL.md`, `RAPPORT_ETAT_DES_LIEUX.md`, `MISSION.md`).
 * `README.md` : documentation **strictement destinée à l'utilisateur final**.
@@ -21,7 +21,7 @@ Ce dépôt contient le constructeur Python **FFX PAL FR Undub 60 Hz (v1.0)**, qu
 
 ## Commandes Clés
 
-* **Construire et vérifier l'ISO finale v1.0 (Undub JP 60 Hz)** :
+* **Construire et vérifier l'ISO finale v1.1 (Undub JP 60 Hz + retiming EV01)** :
   ```bash
   python3 patch/builder/ffx_undub_builder.py --verify
   ```
@@ -47,8 +47,6 @@ Ce dépôt contient le constructeur Python **FFX PAL FR Undub 60 Hz (v1.0)**, qu
    * Reconstruire la **Table 17** sur 42 banques avec la **Banque 21 vide (`n_sub = 0`)**, taille finale `25 384` octets (SHA-256 `0c4e3f36729162d4242256ef6a5951731a02daf79c6a077d46d4bdff638cd5e5`).
 3. **Alignement ISO9660** :
    * Tout fichier écrit dans l'ISO doit être aligné sur des secteurs de `2 048` octets (`0x800`).
-4. **Isolation expérimentale** :
-   * Ne jamais modifier le pipeline principal depuis `patch/experimental/` sans demande explicite.
 
 ---
 
