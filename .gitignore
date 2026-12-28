@@ -1,0 +1,24 @@
+# Images ISO et fichiers de jeu (volumineux / protégés)
+*.iso
+inputs/
+work/
+
+# Sorties de build (on conserve le patch PCSX2 .pnach)
+build/*
+!build/pnach/
+!build/pnach/*.pnach
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# macOS / éditeurs
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

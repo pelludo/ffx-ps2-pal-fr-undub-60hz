@@ -1,0 +1,22 @@
+gametitle=Final Fantasy X (France) [SCES-50491]
+comment=Patch Bonus v1.0 - 60 Hz Natif FR (Voix Anglaises d'origine) - CRC A39517AE
+
+[60Hz Natif FR (Voix EN)]
+author=FFX PAL FR Undub 60Hz Project (v1.0)
+description=Active le 60 Hz NTSC natif, le cadrage GS 14 scanlines, l'horloge 60 Hz, la cadence IOPSOUND 120 ticks et les minuteries UI/Overdrives/ATEL 30 fps tout en conservant les FMV PAL et les voix anglaises.
+// PATCH_STARTUP_VIDEOMODE (0x0011ADF8) : Force le mode vidéo initial à NTSC (2) au lieu de PAL (3) dans sceGsResetGraph
+patch=1,EE,0011ADF8,word,24100002
+// PATCH_GS_DISPLAY_Y_OFFSET (0x0011A62C) : Fige l'offset vertical GS à 14 scanlines NTSC ($s1=0x0e) au lieu de 52 scanlines PAL
+patch=1,EE,0011A62C,word,00000000
+// PATCH_ENGINE_TIMER_60HZ (0x00138AE0) : Maintient le plafond du sous-compteur de trames à 60 frames NTSC dans le calcul SaveBlock
+patch=1,EE,00138AE0,word,00000000
+// PATCH_ATEL_VOICE_NTSC_MODE (0x0012CCE4) : Désactive la compensation de trames PAL dans l'opcode ATEL 0x12cca0 (alignement sous-titres 60 Hz)
+patch=1,EE,0012CCE4,word,10000002
+// PATCH_VOICE_PAL_FRAME_COMP (0x002D5BC0) : Désactive l'ajout de compensation PAL 4.97 fps sur la durée audio ADPCM (0x2d5ba0)
+patch=1,EE,002D5BC0,word,10000026
+// PATCH_IOPSOUND_NTSC_MODE (0x00126038) : Force INIT SOUND à envoyer NTSC (0) au pilote FR_IOPSOUND.IRX (cadence SE 120 ticks = 60 Hz au lieu de 100 = 50 Hz)
+patch=1,EE,00126038,word,10000005
+// PATCH_UI_PAL_TIMER_FLAG (0x0020B830) : Force le drapeau de minuterie UI/Overdrive 0x68f198 à 0 (NTSC 30 fps) tout en préservant la langue FR (0x68f190=3) ; corrige 0x2030c0, 0x203300, 0x204008 et 0x21a814
+patch=1,EE,0020B830,word,24020000
+// PATCH_MSG_WINDOW_RATE_30FPS (0x002029BC) : Force la cadence de la fenêtre de dialogue 0x202984 à 30 fps (0x1e) au lieu de 25 fps (0x19) pour les langues PAL
+patch=1,EE,002029BC,word,2402001E
