@@ -1,7 +1,7 @@
 # MISSION : Final Fantasy X (PS2) - Build PAL FR Undub 60 Hz Natif
 
 > [!NOTE]
-> **Archive historique (cahier des charges initial)** — Ce document décrit les hypothèses de départ du projet (avant découverte des identifiants exacts `SCES_504.91`, `SLPS_250.50` et des 53 FMV). Pour l'état final certifié **v1.0**, consultez [TECHNICAL.md](TECHNICAL.md) et [RAPPORT_ETAT_DES_LIEUX.md](RAPPORT_ETAT_DES_LIEUX.md).
+> **Archive historique (cahier des charges initial)** — Ce document décrit les hypothèses de départ du projet (avant découverte des identifiants exacts `SCES_504.91`, `SLPS_250.50` et des 53 FMV). Pour l'état final certifié **v1.1**, consultez [TECHNICAL.md](TECHNICAL.md) et [RAPPORT_ETAT_DES_LIEUX.md](RAPPORT_ETAT_DES_LIEUX.md).
 
 ## 1. Contexte et Objectif Global
 L'objectif de ce projet est de construire une image disque PlayStation 2 hybride et 100 % autonome de *Final Fantasy X* (`build/ffx_fr_undub_60hz.iso`) en utilisant comme base l'édition européenne française (`SCES-50492`) et en y greffant les actifs audio/vidéo ainsi que la logique d'affichage de l'édition japonaise *International* (`SLPS-25088`).

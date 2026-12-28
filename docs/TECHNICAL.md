@@ -1,6 +1,6 @@
-# Documentation Technique : FFX PAL FR Undub 60 Hz (v1.0)
+# Documentation Technique : FFX PAL FR Undub 60 Hz (v1.1)
 
-Ce document regroupe l'architecture interne, les patchs binaires et les notes techniques de la **version 1.0** du constructeur [ffx_undub_builder.py](../patch/builder/ffx_undub_builder.py), ainsi que des modes bonus inclus.
+Ce document regroupe l'architecture interne, les patchs binaires et les notes techniques de la **version 1.1** du constructeur [ffx_undub_builder.py](../patch/builder/ffx_undub_builder.py), ainsi que des modes bonus inclus.
 
 ---
 
@@ -40,7 +40,18 @@ Dans `SCES_504.91` (validé dynamiquement via les en-têtes `PT_LOAD`), 18 instr
 
 ---
 
-## D. Recalcul LBA & Alignement Sectoriel Matériel (`lba_streamer.py`)
+## D. Retiming ATEL `EV01` & Synchronisation Labiale JP (`ev01_retiming_patcher.py`, `ffx_lzss1.py`)
+
+Intégré dans le pipeline principal en **v1.1** :
+* **Synchronisation labiale native** : les animations faciales haute résolution (`.mgrp` / `.anm`) sont déjà identiques à 99,9 % entre PAL FR et NTSC-J. Le décalage observé à 60 Hz provenait des surcouches de vitesse PAL/EU injectées dans les scripts `EV01` via `setMotionSpeed2` (`0x5021`) et `setActorMotionSpeed` (`0x504C`).
+* **Restauration sur 81 salles / 2 233 patchs** :
+  * **Timings `WAIT`** : restauration des `wait(int)` modifiés aux valeurs JP, conversion des `wait(float)` (`5/6` PAL) aux valeurs entières JP, et neutralisation en `NOP×6` des `wait(>= 2)` insérés (tout en conservant les `wait(1)` correctifs de boucle).
+  * **Vitesses motion / lip-sync (`0x5021` / `0x504C`)** : neutralisation en `NOP` des appels PAL insérés (`MSPEED2_F`, `MSPEED2(307)`, `ASPEED_F`, `ASPEED_I(256)`, `ASPEED_MUL`, `ASPEED_VAR`) et restauration des appels modifiés aux valeurs JP.
+* **Recompression LZSS & intégrité** : chaque salle `EV01` patchée est recompressée via [ffx_lzss1.py](../patch/tools/ffx_lzss1.py) (glouton puis DP), vérifiée en round-trip en mémoire, alignée sur 8 octets et injectée directement dans le plan LBA sans altérer les textes français ni le contenu International.
+
+---
+
+## E. Recalcul LBA & Alignement Sectoriel Matériel (`lba_streamer.py`)
 
 Via [lba_streamer.py](../patch/tools/lba_streamer.py) :
 * La table d'indexation LBA (secteur 280, 32 secteurs, 16 384 entrées uint32) est recalculée séquentiellement à partir du secteur 345.
@@ -49,13 +60,13 @@ Via [lba_streamer.py](../patch/tools/lba_streamer.py) :
 
 ---
 
-## E. Comportement des Sous-Titres (Asservissement Audio `VOICE_END`)
+## F. Comportement des Sous-Titres (Asservissement Audio `VOICE_END`)
 
 Le timing de certains sous-titres (notamment le monologue intérieur d'ouverture lors de la marche de Tidus vers le stade et les répliques en plein combat) est asservi à la fin de la piste audio (`VOICE_END`). Comme certaines répliques japonaises courtes (ex. cris d'Auron en combat) ne durent qu'une fraction de seconde, le moteur efface immédiatement la boîte dès la fin de la piste pour préserver la fluidité du système de combat (CTB).
 
 ---
 
-## F. Audit Overdrives & Compatibilité Émulation
+## G. Audit Overdrives & Compatibilité Émulation
 
 L'audit comparatif binaire entre `SCES_504.91.patched` et `SLPS_250.50` confirme la parité logique, temporelle et GS sur les Overdrives :
 * **Tidus (*Escrime*)** (`0x21afa8..0x21b538`), **Auron (*Arcanes*)** (`0x21aa50..0x21afb0`) et **Lulu (*Tentation*)** (`0x21b548..0x21bb80`) : logique, vitesses (`11..14` px/tick sur Tidus, largeur `258 px` dans `FILE_00237.bin`), durées et routines de rendu 2D identiques à `SLPS_250.50`.
@@ -64,9 +75,9 @@ L'audit comparatif binaire entre `SCES_504.91.patched` et `SLPS_250.50` confirme
 
 ---
 
-## G. Bonus v1.0 : Mode FR 60 Hz (Voix Anglaises) & `.pnach`
+## H. Bonus : Mode FR 60 Hz (Voix Anglaises) & `.pnach`
 
-En complément de l'Undub JP 60 Hz (objectif principal v1.0), le projet fournit deux variantes utilisant **exclusivement les 8 patchs MIPS 60 Hz purs** (`MIPS_PATCHES_60HZ_ONLY` dans [mips_patcher.py](../patch/tools/mips_patcher.py)) à partir de la seule ISO PAL FR (`SCES_504.91`) :
+En complément de l'Undub JP 60 Hz (objectif principal v1.1), le projet fournit deux variantes utilisant **exclusivement les 8 patchs MIPS 60 Hz purs** (`MIPS_PATCHES_60HZ_ONLY` dans [mips_patcher.py](../patch/tools/mips_patcher.py)) à partir de la seule ISO PAL FR (`SCES_504.91`) :
 
 * **8 patchs 60 Hz appliqués** (`32` octets) : `PATCH_STARTUP_VIDEOMODE` (`0x1bdf8`), `PATCH_GS_DISPLAY_Y_OFFSET` (`0x1b62c`), `PATCH_ENGINE_TIMER_60HZ` (`0x39ae0`), `PATCH_ATEL_VOICE_NTSC_MODE` (`0x2dce4`), `PATCH_VOICE_PAL_FRAME_COMP` (`0x1d6bc0`), `PATCH_IOPSOUND_NTSC_MODE` (`0x27038`), `PATCH_UI_PAL_TIMER_FLAG` (`0x10c830`), `PATCH_MSG_WINDOW_RATE_30FPS` (`0x1039bc`).
 * **10 patchs FMV NTSC-J exclus** : les 10 correctifs de sous-flux audio (`3 → 2`), de tampons (`0x7800 → 0x6400`), de VSync NTSC FMV et de suppression d'échelle `30/25` restent aux valeurs PAL FR d'origine afin de préserver la lecture propre des 53 FMV PAL FR (3 flux audio, 25 fps).
@@ -75,15 +86,14 @@ En complément de l'Undub JP 60 Hz (objectif principal v1.0), le projet fournit 
 
 ---
 
-## H. Validation, Tests & Documents Associés
+## I. Validation, Tests & Documents Associés
 
-Pour vérifier l'intégrité de l'environnement de build (v1.0 Undub + bonus FR 60 Hz et `.pnach`) :
+Pour vérifier l'intégrité de l'environnement de build (v1.1 Undub + retiming `EV01` + bonus FR 60 Hz et `.pnach`) :
 ```bash
 python3 patch/test_builder.py
 ```
-La suite valide les 18 patchs MIPS (`PT_LOAD` + SHA-256), la Table 17 complète (42 banques), la cartographie LBA (borne 22 bits, flags, ISO9660), l'audit intégral post-build Undub, ainsi que le profil FR 60 Hz (8 patchs) et le générateur `.pnach`.
+La suite valide les 18 patchs MIPS (`PT_LOAD` + SHA-256), la Table 17 complète (42 banques), le retiming ATEL `EV01` (81 salles / 2 233 patchs), la cartographie LBA (borne 22 bits, flags, ISO9660), l'audit intégral post-build Undub, ainsi que le profil FR 60 Hz (8 patchs) et le générateur `.pnach`.
 
 Autres documents techniques :
-* [RAPPORT_ETAT_DES_LIEUX.md](RAPPORT_ETAT_DES_LIEUX.md) : historique des builds, tableau détaillé des patchs et empreintes SHA-256.
-* [MISSION.md](MISSION.md) : cahier des charges initial du projet.
-* [patch/experimental/README.md](../patch/experimental/README.md) : builds expérimentales isolées (retiming ATEL `EV01` / lip-sync JP).
+* [RAPPORT_ETAT_DES_LIEUX.md](RAPPORT_ETAT_DES_LIEUX.md) : synthèse technique v1.1, tableau détaillé des 18 patchs MIPS et empreintes SHA-256.
+* [MISSION.md](MISSION.md) : cahier des charges initial du projet (archive).
