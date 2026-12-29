@@ -42,7 +42,7 @@ python3 patch/builder/ffx_undub_builder.py \
     --verify
 ```
 
-Si vos fichiers s'appellent `fx_pal_fr.iso` et `fx_ntsc_jp.iso` dans le dossier courant ou dans `inputs/`, lancez simplement :*
+*Si vos fichiers s'appellent `fx_pal_fr.iso` et `fx_ntsc_jp.iso` dans le dossier courant ou dans `inputs/`, lancez simplement :*
 ```bash
 python3 patch/builder/ffx_undub_builder.py --verify
 ```
