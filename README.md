@@ -42,7 +42,7 @@ python3 patch/builder/ffx_undub_builder.py \
     --verify
 ```
 
-*Astuce : si vos fichiers s'appellent `fx_pal_fr.iso` et `fx_ntsc_jp.iso` dans le dossier courant ou dans `inputs/`, lancez simplement :*
+Si vos fichiers s'appellent `fx_pal_fr.iso` et `fx_ntsc_jp.iso` dans le dossier courant ou dans `inputs/`, lancez simplement :*
 ```bash
 python3 patch/builder/ffx_undub_builder.py --verify
 ```
@@ -51,18 +51,18 @@ La génération dure moins de 10 secondes et s'effectue directement sans créer 
 
 ---
 
-## 4. Bonus : Version FR 60 Hz (voix anglaises d'origine)
+# Version FR 60 Hz avec voix anglaises d'origine
 
 Si vous souhaitez profiter de la version française en **60 Hz fluide et plein écran** tout en conservant les **voix anglaises d'origine** (sans avoir besoin de l'ISO japonaise), deux options bonus sont incluses :
 
-### Option A — Générer une ISO autonome (PS2 réelle & émulateurs)
+## Option A — Générer une ISO autonome (PS2 réelle & émulateurs)
 Une seule ISO source (`fx_pal_fr.iso`) suffit :
 ```bash
 python3 patch/builder/ffx_undub_builder.py --mode fr60hz --verify
 ```
 L'image générée (`build/ffx_fr_60hz.iso`) fonctionne directement sur console réelle (OPL) et sur émulateur sans configuration supplémentaire.
 
-### Option B — Utiliser le fichier `.pnach` (PCSX2 / NetherSX2, sans dupliquer l'ISO)
+## Option B — Utiliser le fichier `.pnach` (PCSX2 / NetherSX2, sans dupliquer l'ISO)
 Si vous jouez uniquement sur émulateur, vous pouvez générer un fichier de patch léger de 8 lignes à appliquer directement sur votre ISO PAL FR d'origine :
 ```bash
 python3 patch/builder/ffx_undub_builder.py --pnach
@@ -76,7 +76,7 @@ Copiez ensuite le fichier généré `build/pnach/A39517AE.pnach` dans le dossier
 
 ---
 
-## 5. Avertissements & Compatibilité
+## Avertissements & Compatibilité
 
 * **Légalité** : ce projet ne contient aucun fichier du jeu. Vous devez obligatoirement fournir vos propres copies légales.
 * **Android / Pilotes Turnip** : sur Android (NetherSX2 / PCSX2), les builds utilisant les **pilotes graphiques Turnip** peuvent provoquer des problèmes de synchronisation et de fluidité sur les éléments rapides en 60 Hz (par exemple un mouvement erratique ou désynchronisé du curseur sur l'Overdrive *Escrime* de Tidus). En cas de souci sur Android, utilisez **NetherSX2 (ex. 2.2n sans pilotes Turnip intégrés)** avec le pilote graphique système standard.
