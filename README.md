@@ -1,4 +1,4 @@
-# Final Fantasy X (PS2) — Patch PAL FR Undub 60 Hz (v1.1)
+# Final Fantasy X (PS2) — Patch PAL FR Undub 60 Hz
 
 Outil communautaire légal permettant de générer une image disque PS2 hybride à partir de vos propres jeux originaux : **textes complets en français**, **voix japonaises intégrales** et **jeu en 60 Hz fluide**.
 
